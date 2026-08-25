@@ -2,11 +2,23 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, UserPlus, User, ChevronRight, Loader2, Calendar, FileSpreadsheet } from 'lucide-react';
-import { Patient } from '@/types';
+import { 
+  Search, 
+  UserPlus, 
+  User, 
+  ChevronRight, 
+  Loader2, 
+  Calendar, 
+  FileSpreadsheet,
+  ShieldCheck,
+  CreditCard,
+  ChevronDown,
+  ChevronUp
+} from 'lucide-react';
+import { Patient, AffiliationType } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { searchPatients, createPatient } from '@/services/patients';
-import { formatPatientFullName } from '@/lib/utils';
+import { formatPatientFullName, calculateAge, formatDateDisplay } from '@/lib/utils';
 import { ExcelHistoryImporterModal } from './ExcelHistoryImporterModal';
 
 export const PatientSearch: React.FC = () => {
@@ -21,6 +33,16 @@ export const PatientSearch: React.FC = () => {
   const [firstNames, setFirstNames] = useState('');
   const [paternalSurname, setPaternalSurname] = useState('');
   const [maternalSurname, setMaternalSurname] = useState('');
+  const [spouseSurname, setSpouseSurname] = useState('');
+  
+  // Optional administrative fields
+  const [showExtraFields, setShowExtraFields] = useState(false);
+  const [birthDate, setBirthDate] = useState('');
+  const [affiliationType, setAffiliationType] = useState<AffiliationType>('insured');
+  const [insuranceNumber, setInsuranceNumber] = useState('');
+  const [insuredCardNumber, setInsuredCardNumber] = useState('');
+  const [insuredHolderName, setInsuredHolderName] = useState('');
+
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
 
@@ -58,13 +80,29 @@ export const PatientSearch: React.FC = () => {
           firstNames: firstNames.trim(),
           paternalSurname: paternalSurname.trim(),
           maternalSurname: maternalSurname.trim(),
+          spouseSurname: spouseSurname.trim(),
+          birthDate: birthDate || '',
+          affiliationType: affiliationType,
+          insuranceNumber: insuranceNumber.trim(),
+          insuredCardNumber: insuredCardNumber.trim(),
+          insuredHolderName: affiliationType === 'beneficiary' ? insuredHolderName.trim() : '',
         },
         isTestMode
       );
+      
+      // Reset form
       setIsModalOpen(false);
       setFirstNames('');
       setPaternalSurname('');
       setMaternalSurname('');
+      setSpouseSurname('');
+      setBirthDate('');
+      setAffiliationType('insured');
+      setInsuranceNumber('');
+      setInsuredCardNumber('');
+      setInsuredHolderName('');
+      setShowExtraFields(false);
+      
       fetchPatients(query);
     } catch (err: any) {
       console.error(err);
@@ -85,7 +123,7 @@ export const PatientSearch: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar paciente por nombre o apellidos..."
+              placeholder="Buscar paciente por nombre, apellido, N.º seguro o carnet (C.I.)..."
               className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all text-base"
               autoFocus
             />
@@ -143,51 +181,85 @@ export const PatientSearch: React.FC = () => {
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {patients.map((pat) => (
-              <li key={pat.id} className="hover:bg-emerald-50/40 transition-colors">
-                <Link
-                  href={`/patients/${pat.id}`}
-                  className="flex items-center justify-between px-6 py-4"
-                >
-                  <div className="flex items-center space-x-4">
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
-                      {pat.paternalSurname ? pat.paternalSurname.charAt(0).toUpperCase() : 'P'}
-                    </div>
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <p className="text-base font-semibold text-slate-900">
-                          {formatPatientFullName(pat)}
-                        </p>
-                        {pat.isTestPatient && (
-                          <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded uppercase">
-                            Prueba
-                          </span>
-                        )}
+            {patients.map((pat) => {
+              const age = calculateAge(pat.birthDate);
+              return (
+                <li key={pat.id} className="hover:bg-emerald-50/40 transition-colors">
+                  <Link
+                    href={`/patients/${pat.id}`}
+                    className="flex items-center justify-between px-6 py-4"
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm shrink-0">
+                        {pat.paternalSurname ? pat.paternalSurname.charAt(0).toUpperCase() : 'P'}
                       </div>
-                      <p className="text-xs text-slate-400 flex items-center space-x-1 mt-0.5">
-                        <Calendar className="w-3 h-3 inline" />
-                        <span>Registrado: {pat.createdAt ? new Date(pat.createdAt).toLocaleDateString() : 'Reciente'}</span>
-                      </p>
+                      
+                      <div className="space-y-0.5">
+                        <div className="flex items-center space-x-2">
+                          <p className="text-base font-semibold text-slate-900">
+                            {formatPatientFullName(pat)}
+                          </p>
+                          
+                          {pat.affiliationType && (
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                              pat.affiliationType === 'insured'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-blue-100 text-blue-800'
+                            }`}>
+                              {pat.affiliationType === 'insured' ? 'Asegurado' : 'Beneficiario'}
+                            </span>
+                          )}
+
+                          {pat.isTestPatient && (
+                            <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded uppercase">
+                              Prueba
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Administrative Sub-Line */}
+                        <div className="flex flex-wrap items-center gap-x-3 text-xs text-slate-500">
+                          {pat.insuranceNumber && (
+                            <span className="flex items-center space-x-1">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>N.º {pat.insuranceNumber}</span>
+                            </span>
+                          )}
+                          {pat.insuredCardNumber && (
+                            <span className="flex items-center space-x-1">
+                              <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                              <span>CI: {pat.insuredCardNumber}</span>
+                            </span>
+                          )}
+                          {pat.birthDate && (
+                            <span className="flex items-center space-x-1">
+                              <Calendar className="w-3 h-3 text-slate-400" />
+                              <span>{formatDateDisplay(pat.birthDate)}{age !== null ? ` (${age} a.)` : ''}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center space-x-2 text-slate-400 group-hover:text-emerald-700">
-                    <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                      Ver Historial
-                    </span>
-                    <ChevronRight className="w-5 h-5 text-slate-400" />
-                  </div>
-                </Link>
-              </li>
-            ))}
+
+                    <div className="flex items-center space-x-2 text-slate-400 group-hover:text-emerald-700">
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                        Ver Historial
+                      </span>
+                      <ChevronRight className="w-5 h-5 text-slate-400" />
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
-      {/* New Patient Modal */}
+      {/* Fast 2-Step New Patient Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-100 animate-in fade-in zoom-in duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4 border border-slate-100 animate-in fade-in zoom-in duration-150 max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
               <h3 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
                 <UserPlus className="w-5 h-5 text-emerald-700" />
                 <span>Registrar Nuevo Paciente {isTestMode && '(Prueba)'}</span>
@@ -206,60 +278,184 @@ export const PatientSearch: React.FC = () => {
               </div>
             )}
 
-            <form onSubmit={handleCreatePatient} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                  Apellido Paterno *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={paternalSurname}
-                  onChange={(e) => setPaternalSurname(e.target.value)}
-                  placeholder="Ej: Canelas"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none text-slate-900"
-                />
+            <form onSubmit={handleCreatePatient} className="space-y-4 overflow-y-auto flex-1 pr-1">
+              
+              {/* Primary Fast Fields */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Apellido Paterno *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={paternalSurname}
+                    onChange={(e) => setPaternalSurname(e.target.value)}
+                    placeholder="Ej: Canelas"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
+                    autoFocus
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Apellido Materno
+                  </label>
+                  <input
+                    type="text"
+                    value={maternalSurname}
+                    onChange={(e) => setMaternalSurname(e.target.value)}
+                    placeholder="Ej: Tardio"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                  Apellido Materno
-                </label>
-                <input
-                  type="text"
-                  value={maternalSurname}
-                  onChange={(e) => setMaternalSurname(e.target.value)}
-                  placeholder="Ej: Tardio"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none text-slate-900"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Apellido de Casada (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={spouseSurname}
+                    onChange={(e) => setSpouseSurname(e.target.value)}
+                    placeholder="Ej: de Rojas"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Nombres *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={firstNames}
+                    onChange={(e) => setFirstNames(e.target.value)}
+                    placeholder="Ej: Carlos Alberto"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                  Nombres *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={firstNames}
-                  onChange={(e) => setFirstNames(e.target.value)}
-                  placeholder="Ej: Carlos Alberto"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none text-slate-900"
-                />
+              {/* Extra Optional Fields Toggle */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowExtraFields(!showExtraFields)}
+                  className="w-full flex items-center justify-between px-3 py-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  <span className="flex items-center space-x-1.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                    <span>Datos de seguro CORDES y nacimiento (opcional)</span>
+                  </span>
+                  {showExtraFields ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+
+                {showExtraFields && (
+                  <div className="mt-3 p-3 bg-slate-50/80 rounded-xl border border-slate-200 space-y-3 animate-in fade-in duration-150">
+                    
+                    {/* Affiliation Type */}
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Tipo de Afiliación
+                      </label>
+                      <div className="flex items-center space-x-3 text-xs">
+                        <label className="inline-flex items-center space-x-1.5 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="newAffiliationType"
+                            checked={affiliationType === 'insured'}
+                            onChange={() => setAffiliationType('insured')}
+                            className="text-emerald-700 focus:ring-emerald-600"
+                          />
+                          <span>Asegurado Titular</span>
+                        </label>
+                        <label className="inline-flex items-center space-x-1.5 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="newAffiliationType"
+                            checked={affiliationType === 'beneficiary'}
+                            onChange={() => setAffiliationType('beneficiary')}
+                            className="text-emerald-700 focus:ring-emerald-600"
+                          />
+                          <span>Beneficiario</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          N.º Asegurado / Beneficiario
+                        </label>
+                        <input
+                          type="text"
+                          value={insuranceNumber}
+                          onChange={(e) => setInsuranceNumber(e.target.value)}
+                          placeholder="Ej: 123456"
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Carnet de Identidad (C.I.)
+                        </label>
+                        <input
+                          type="text"
+                          value={insuredCardNumber}
+                          onChange={(e) => setInsuredCardNumber(e.target.value)}
+                          placeholder="Ej: 4567890"
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Fecha de Nacimiento
+                      </label>
+                      <input
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900"
+                      />
+                    </div>
+
+                    {affiliationType === 'beneficiary' && (
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Nombre del Asegurado Titular
+                        </label>
+                        <input
+                          type="text"
+                          value={insuredHolderName}
+                          onChange={(e) => setInsuredHolderName(e.target.value)}
+                          placeholder="Ej: Mario Canelas Fernandez"
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900"
+                        />
+                      </div>
+                    )}
+
+                  </div>
+                )}
               </div>
 
-              <div className="pt-3 flex items-center justify-end space-x-3 border-t border-slate-100">
+              <div className="pt-3 flex items-center justify-end space-x-3 border-t border-slate-100 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex items-center space-x-2 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50 cursor-pointer"
+                  className="flex items-center space-x-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-xs font-bold rounded-lg shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {creating && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Guardar Paciente</span>

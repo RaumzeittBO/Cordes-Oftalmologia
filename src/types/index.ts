@@ -9,12 +9,22 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export type AffiliationType = 'insured' | 'beneficiary';
+
 export interface Patient {
   id: string;
   firstNames: string;
   paternalSurname: string;
   maternalSurname: string;
+  spouseSurname?: string;
   normalizedFullName: string;
+
+  birthDate?: string; // YYYY-MM-DD
+  affiliationType?: AffiliationType; // 'insured' | 'beneficiary'
+  insuranceNumber?: string; // Número de asegurado o beneficiario
+  insuredCardNumber?: string; // C.I. (Cédula de identidad)
+  insuredHolderName?: string; // Nombre completo del asegurado titular (si es beneficiario)
+
   createdAt: string;
   updatedAt: string;
   isTestPatient?: boolean;

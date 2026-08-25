@@ -36,7 +36,9 @@ export function getTestPatients(searchQuery?: string): Patient[] {
   const norm = normalizeText(searchQuery);
   return data.patients.filter((p) => {
     const full = normalizeText(p.normalizedFullName || formatPatientFullName(p));
-    return full.includes(norm);
+    const insNum = normalizeText(p.insuranceNumber || '');
+    const cardNum = normalizeText(p.insuredCardNumber || '');
+    return full.includes(norm) || insNum.includes(norm) || cardNum.includes(norm);
   });
 }
 
@@ -45,10 +47,10 @@ export function getTestPatientById(id: string): Patient | null {
   return data.patients.find((p) => p.id === id) || null;
 }
 
-export function createTestPatient(data: {
+export function createTestPatient(data: Partial<Patient> & {
   firstNames: string;
   paternalSurname: string;
-  maternalSurname: string;
+  maternalSurname?: string;
 }): Patient {
   const store = getStorage();
   const now = new Date().toISOString();
@@ -60,6 +62,12 @@ export function createTestPatient(data: {
     firstNames: data.firstNames.trim(),
     paternalSurname: data.paternalSurname.trim(),
     maternalSurname: (data.maternalSurname || '').trim(),
+    spouseSurname: (data.spouseSurname || '').trim(),
+    birthDate: data.birthDate || '',
+    affiliationType: data.affiliationType || 'insured',
+    insuranceNumber: (data.insuranceNumber || '').trim(),
+    insuredCardNumber: (data.insuredCardNumber || '').trim(),
+    insuredHolderName: (data.insuredHolderName || '').trim(),
     normalizedFullName: normalizeText(fullName),
     createdAt: now,
     updatedAt: now,
@@ -70,6 +78,21 @@ export function createTestPatient(data: {
   store.visits[id] = [];
   saveStorage(store);
   return patient;
+}
+
+export function updateTestPatient(id: string, data: Partial<Omit<Patient, 'id' | 'createdAt'>>): void {
+  const store = getStorage();
+  const idx = store.patients.findIndex((p) => p.id === id);
+  if (idx !== -1) {
+    const updated = {
+      ...store.patients[idx],
+      ...data,
+      updatedAt: new Date().toISOString(),
+    };
+    updated.normalizedFullName = normalizeText(formatPatientFullName(updated));
+    store.patients[idx] = updated;
+    saveStorage(store);
+  }
 }
 
 export function getTestVisits(patientId: string): ClinicalVisit[] {
