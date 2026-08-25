@@ -153,7 +153,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Apellido de Casada (opcional)
+                  Apellido del esposo/a (opcional)
                 </label>
                 <input
                   type="text"
@@ -243,26 +243,26 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  N.º de Asegurado / Beneficiario
+                  N.º de asegurado / beneficiario
                 </label>
                 <input
                   type="text"
                   value={insuranceNumber}
                   onChange={(e) => setInsuranceNumber(e.target.value)}
-                  placeholder="Ej: 123456-CB"
+                  placeholder="Ej: 123456"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  N.º de Carnet (C.I.)
+                  N.º carnet del asegurado
                 </label>
                 <input
                   type="text"
                   value={insuredCardNumber}
                   onChange={(e) => setInsuredCardNumber(e.target.value)}
-                  placeholder="Ej: 4567890 Cbba"
+                  placeholder="Ej: 4567890"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 text-xs text-slate-900"
                 />
               </div>
@@ -272,7 +272,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             {affiliationType === 'beneficiary' && (
               <div className="animate-in fade-in duration-150">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nombre Completo del Asegurado Titular
+                  Nombre completo del asegurado titular
                 </label>
                 <input
                   type="text"

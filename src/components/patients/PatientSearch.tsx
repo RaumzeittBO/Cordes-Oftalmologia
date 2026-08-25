@@ -123,7 +123,7 @@ export const PatientSearch: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar paciente por nombre, apellido, N.º seguro o carnet (C.I.)..."
+              placeholder="Buscar por nombre, apellido, N.º de seguro o N.º carnet del asegurado..."
               className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all text-base"
               autoFocus
             />
@@ -228,7 +228,7 @@ export const PatientSearch: React.FC = () => {
                           {pat.insuredCardNumber && (
                             <span className="flex items-center space-x-1">
                               <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                              <span>CI: {pat.insuredCardNumber}</span>
+                              <span>Carnet: {pat.insuredCardNumber}</span>
                             </span>
                           )}
                           {pat.birthDate && (
@@ -314,7 +314,7 @@ export const PatientSearch: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Apellido de Casada (opcional)
+                    Apellido del esposo/a (opcional)
                   </label>
                   <input
                     type="text"
@@ -389,7 +389,7 @@ export const PatientSearch: React.FC = () => {
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          N.º Asegurado / Beneficiario
+                          N.º de asegurado / beneficiario
                         </label>
                         <input
                           type="text"
@@ -401,7 +401,7 @@ export const PatientSearch: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Carnet de Identidad (C.I.)
+                          N.º carnet del asegurado
                         </label>
                         <input
                           type="text"
@@ -428,7 +428,7 @@ export const PatientSearch: React.FC = () => {
                     {affiliationType === 'beneficiary' && (
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Nombre del Asegurado Titular
+                          Nombre completo del asegurado titular
                         </label>
                         <input
                           type="text"

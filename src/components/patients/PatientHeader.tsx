@@ -9,7 +9,7 @@ import {
   Copy, 
   Edit3, 
   ShieldCheck, 
-  CreditCard,
+  CreditCard, 
   User
 } from 'lucide-react';
 import { Patient, ClinicalVisit } from '@/types';
@@ -96,14 +96,14 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
                 {patient.insuranceNumber && (
                   <span className="flex items-center space-x-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                    <span><strong className="text-slate-800">N.º Seguro:</strong> {patient.insuranceNumber}</span>
+                    <span><strong className="text-slate-800">N.º {patient.affiliationType === 'beneficiary' ? 'beneficiario' : 'asegurado'}:</strong> {patient.insuranceNumber}</span>
                   </span>
                 )}
 
                 {patient.insuredCardNumber && (
                   <span className="flex items-center space-x-1">
                     <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                    <span><strong className="text-slate-800">C.I.:</strong> {patient.insuredCardNumber}</span>
+                    <span><strong className="text-slate-800">N.º carnet del asegurado:</strong> {patient.insuredCardNumber}</span>
                   </span>
                 )}
 
@@ -120,7 +120,7 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
                 {patient.affiliationType === 'beneficiary' && patient.insuredHolderName && (
                   <span className="flex items-center space-x-1 text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                     <User className="w-3 h-3 text-blue-700" />
-                    <span><strong>Titular:</strong> {patient.insuredHolderName}</span>
+                    <span><strong>Asegurado titular:</strong> {patient.insuredHolderName}</span>
                   </span>
                 )}
               </div>
