@@ -1,0 +1,72 @@
+[
+  {
+    "id": "diag-1",
+    "name": "Hipermetropía",
+    "normalizedName": "hipermetropia",
+    "usageCount": 10,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-2",
+    "name": "Astigmatismo",
+    "normalizedName": "astigmatismo",
+    "usageCount": 10,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-3",
+    "name": "Miopía",
+    "normalizedName": "miopia",
+    "usageCount": 5,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-4",
+    "name": "Presbicia",
+    "normalizedName": "presbicia",
+    "usageCount": 5,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-5",
+    "name": "Conjuntivitis",
+    "normalizedName": "conjuntivitis",
+    "usageCount": 5,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-6",
+    "name": "Glaucoma",
+    "normalizedName": "glaucoma",
+    "usageCount": 5,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-7",
+    "name": "Ojo seco",
+    "normalizedName": "ojo seco",
+    "usageCount": 5,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-8",
+    "name": "Catarata",
+    "normalizedName": "catarata",
+    "usageCount": 3,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-9",
+    "name": "Pterigion",
+    "normalizedName": "pterigion",
+    "usageCount": 3,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  },
+  {
+    "id": "diag-10",
+    "name": "Chalazión",
+    "normalizedName": "chalazion",
+    "usageCount": 3,
+    "lastUsedAt": "2026-08-25T12:00:00.000Z"
+  }
+]

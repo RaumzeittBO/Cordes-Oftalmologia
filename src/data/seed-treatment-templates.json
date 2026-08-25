@@ -1,0 +1,135 @@
+[
+  {
+    "id": "tt-1",
+    "name": "Plantilla 1 (Lágrimas + Corticoide + Limpieza/Frío)",
+    "medications": [
+      {
+        "id": "tt1-1",
+        "code1": "S",
+        "code2": "1",
+        "code3": "18",
+        "name": "Lagrimas artif. Sol. Oft.",
+        "indication": "1 gota c/4 hs",
+        "days": "30 días",
+        "route": "oftálmica"
+      },
+      {
+        "id": "tt1-2",
+        "code1": "S",
+        "code2": "1",
+        "code3": "24",
+        "name": "Corticoide + antiinfeccioso Sol. Oft.",
+        "indication": "1 gota c/4hs",
+        "days": "10 días",
+        "route": "oftálmica"
+      }
+    ],
+    "instructions": [
+      "Limpieza",
+      "Prevención de contagios, frío local",
+      "Control según evolución"
+    ]
+  },
+  {
+    "id": "tt-2",
+    "name": "Plantilla 2 (Glaucoma: Latanoprost + Timolol + Dorzolamida)",
+    "medications": [
+      {
+        "id": "tt2-1",
+        "code1": "S",
+        "code2": "1",
+        "code3": "27",
+        "name": "Latanoprost Sol. Oft.",
+        "indication": "1 gota c/noche",
+        "days": "40 dias",
+        "route": "oftálmica"
+      },
+      {
+        "id": "tt2-2",
+        "code1": "S",
+        "code2": "1",
+        "code3": "22",
+        "name": "Timolol Sol. Oft.",
+        "indication": "1 gota c/12 hs",
+        "days": "40 dias",
+        "route": "oftálmica"
+      },
+      {
+        "id": "tt2-3",
+        "code1": "S",
+        "code2": "1",
+        "code3": "12",
+        "name": "Dorzolamida Sol. Oft.",
+        "indication": "1 gota c/12 hs",
+        "days": "40 dias",
+        "route": "oftálmica"
+      }
+    ],
+    "instructions": [
+      "Explico necesidad de continuar tratamiento. No suspender gotas. Riesgo de ceguera.",
+      "Control 40 días"
+    ]
+  },
+  {
+    "id": "tt-3",
+    "name": "Plantilla 3 (Lágrimas + Corticoide ung. + Calor seco)",
+    "medications": [
+      {
+        "id": "tt3-1",
+        "code1": "S",
+        "code2": "1",
+        "code3": "18",
+        "name": "Lagrimas",
+        "indication": "Sol. Oft. 1 gota c/4 hs",
+        "eye": "AO",
+        "days": "30 días",
+        "route": "oftálmica"
+      },
+      {
+        "id": "tt3-2",
+        "code1": "S",
+        "code2": "1",
+        "code3": "25",
+        "name": "Corticoide + antiinfeccioso ung.",
+        "indication": "Aplicar c 8 hs",
+        "days": "14 días",
+        "route": "oftálmica"
+      }
+    ],
+    "instructions": [
+      "Calor seco + masajes",
+      "Control según evolución"
+    ]
+  },
+  {
+    "id": "tt-4",
+    "name": "Plantilla 4 (Lágrimas + Ketotifeno + Frío local)",
+    "medications": [
+      {
+        "id": "tt4-1",
+        "code1": "S",
+        "code2": "1",
+        "code3": "18",
+        "name": "Lagrimas",
+        "indication": "Sol. Oft. 1 gota c/4 hs",
+        "eye": "AO",
+        "days": "30 días",
+        "route": "oftálmica"
+      },
+      {
+        "id": "tt4-2",
+        "code1": "S",
+        "code2": "1",
+        "code3": "17",
+        "name": "Ketotifeno Sol. Oft.",
+        "indication": "1 gota c/12 hs",
+        "days": "10 dias",
+        "route": "oftálmica"
+      }
+    ],
+    "instructions": [
+      "Frío local",
+      "Control según evolución"
+    ]
+  }
+]

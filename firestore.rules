@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Check if user is authenticated in Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if user exists in Firestore users/{uid} and active is strictly true
+    function isActiveUser() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    // User collection:
+    // - Authenticated users can ONLY read their own profile to verify if active == true
+    // - NO client-side creation or modification of /users is allowed (managed via Firebase Console)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // Clinical patients and nested visits
+    match /patients/{patientId} {
+      allow read, write: if isActiveUser();
+      
+      match /visits/{visitId} {
+        allow read, write: if isActiveUser();
+      }
+    }
+
+    // Master medication catalog
+    match /medications/{medicationId} {
+      allow read, write: if isActiveUser();
+    }
+
+    // Diagnosis catalog
+    match /diagnosisCatalog/{diagnosisId} {
+      allow read, write: if isActiveUser();
+    }
+
+    // Clinical templates
+    match /clinicalTemplates/{templateId} {
+      allow read, write: if isActiveUser();
+    }
+
+    // Treatment templates
+    match /treatmentTemplates/{templateId} {
+      allow read, write: if isActiveUser();
+    }
+
+    // Workstation/printer settings
+    match /settings/{settingId} {
+      allow read, write: if isActiveUser();
+    }
+  }
+}

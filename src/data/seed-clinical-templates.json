@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ct-bio-normal",
+    "type": "biomicroscopy",
+    "label": "Biomicroscopía normal",
+    "text": "Córnea clara, cámara formada, reflejo pupilar positivo, cristalino claro."
+  },
+  {
+    "id": "ct-fundus-normal-1",
+    "type": "fundus",
+    "label": "Fondo de ojos normal (Exc. 0.3)",
+    "text": "Papila bordes netos, excavación 0,3. Mácula acorde a la edad. Relación arteriovenosa conservada. Retina aplicada. Periferia sin lesiones"
+  },
+  {
+    "id": "ct-fundus-normal-2",
+    "type": "fundus",
+    "label": "Fondo de ojos normal (Exc. 0.5)",
+    "text": "Papila bordes netos, excavación 0,5. Mácula acorde a la edad. Relación arteriovenosa conservada. Retina aplicada. Periferia sin lesiones"
+  },
+  {
+    "id": "ct-tolerance",
+    "type": "tolerance",
+    "label": "Tolerancia de lentes",
+    "text": "Tolera bien, no marea."
+  }
+]
