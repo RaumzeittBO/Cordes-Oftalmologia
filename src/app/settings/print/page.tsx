@@ -5,14 +5,9 @@ import {
   Printer, 
   Sliders, 
   RotateCcw, 
-  Check, 
-  ArrowUp, 
-  ArrowDown, 
-  ArrowLeft, 
-  ArrowRight, 
-  HelpCircle, 
-  Info,
-  CheckCircle2
+  CheckCircle2,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
 import { PrintCalibration, ClinicalVisit } from '@/types';
 import { getStoredCalibration, saveCalibration, DEFAULT_CALIBRATION } from '@/lib/print-calibration';
@@ -25,9 +20,17 @@ export default function CalibrationSettingsPage() {
   const [activeSide, setActiveSide] = useState<'anverso' | 'reverso'>('anverso');
   const [showBackground, setShowBackground] = useState(true);
   const [savedMsg, setSavedMsg] = useState(false);
+  const [zoomScale, setZoomScale] = useState<number>(0.55);
 
   useEffect(() => {
     setCalibration(getStoredCalibration());
+    if (typeof window !== 'undefined') {
+      const w = window.innerWidth;
+      if (w < 480) setZoomScale(0.38);
+      else if (w < 768) setZoomScale(0.55);
+      else if (w < 1024) setZoomScale(0.75);
+      else setZoomScale(0.95);
+    }
   }, []);
 
   const adjust = (
@@ -112,15 +115,15 @@ export default function CalibrationSettingsPage() {
     <div className="w-full max-w-5xl mx-auto space-y-6">
       
       {/* Header */}
-      <div className="no-print bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <div className="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center font-bold">
-              <Sliders className="w-6 h-6" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center font-bold shrink-0">
+              <Sliders className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                Calibración de Impresión de la Estación
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                Calibración de Impresión (Estación)
               </h1>
               <p className="text-xs text-slate-500 font-medium">
                 Ajuste milimétrico (X/Y) por cada impresora física de la doctora
@@ -128,10 +131,10 @@ export default function CalibrationSettingsPage() {
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-lg shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-lg shadow-sm transition-colors cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Imprimir Hoja de Prueba</span>
@@ -147,14 +150,14 @@ export default function CalibrationSettingsPage() {
         )}
 
         {/* Tab & Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
             <button
               type="button"
               onClick={() => setActiveSide('anverso')}
-              className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                 activeSide === 'anverso'
-                  ? 'bg-blue-700 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -163,9 +166,9 @@ export default function CalibrationSettingsPage() {
             <button
               type="button"
               onClick={() => setActiveSide('reverso')}
-              className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                 activeSide === 'reverso'
-                  ? 'bg-blue-700 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -178,106 +181,137 @@ export default function CalibrationSettingsPage() {
               type="checkbox"
               checked={showBackground}
               onChange={(e) => setShowBackground(e.target.checked)}
-              className="rounded text-blue-700 focus:ring-blue-600 w-4 h-4 border-slate-300"
+              className="rounded text-emerald-700 focus:ring-emerald-600 w-4 h-4 border-slate-300"
             />
-            <span>Mostrar plantilla física como fondo en pantalla</span>
+            <span>Mostrar plantilla física como fondo</span>
           </label>
         </div>
       </div>
 
       {/* Control Box */}
-      <div className="no-print bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold text-slate-900 uppercase">
+      <div className="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span className="text-xs sm:text-sm font-bold text-slate-900 uppercase">
             Ajustes para {activeSide.toUpperCase()}
           </span>
-          <span className="text-xs font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-md">
+          <span className="text-xs font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-md self-start sm:self-auto">
             Offset X: {calibration[activeSide].offsetXmm > 0 ? `+${calibration[activeSide].offsetXmm}` : calibration[activeSide].offsetXmm} mm | Offset Y: {calibration[activeSide].offsetYmm > 0 ? `+${calibration[activeSide].offsetYmm}` : calibration[activeSide].offsetYmm} mm
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {/* Eje X */}
-          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
             <label className="text-xs font-semibold text-slate-700 block">
               Desplazamiento Horizontal (Eje X)
             </label>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1.5">
               <button
                 onClick={() => adjust(activeSide, 'offsetXmm', -1)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
-                -1 mm (← Izq)
+                -1 mm (←)
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetXmm', -0.5)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
                 -0.5 mm
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetXmm', 0.5)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
                 +0.5 mm
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetXmm', 1)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
-                +1 mm (Der →)
+                +1 mm (→)
               </button>
             </div>
           </div>
 
           {/* Eje Y */}
-          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
             <label className="text-xs font-semibold text-slate-700 block">
               Desplazamiento Vertical (Eje Y)
             </label>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1.5">
               <button
                 onClick={() => adjust(activeSide, 'offsetYmm', -1)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
-                -1 mm (↑ Arriba)
+                -1 mm (↑)
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetYmm', -0.5)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
                 -0.5 mm
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetYmm', 0.5)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
                 +0.5 mm
               </button>
               <button
                 onClick={() => adjust(activeSide, 'offsetYmm', 1)}
-                className="flex-1 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100"
+                className="flex-1 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100 cursor-pointer"
               >
-                +1 mm (↓ Abajo)
+                +1 mm (↓)
               </button>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          {/* Zoom controls */}
+          <div className="flex items-center space-x-1.5 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
+            <span className="text-[10px] text-slate-500 font-bold uppercase hidden xs:inline">Vista:</span>
+            <button
+              type="button"
+              onClick={() => setZoomScale(Math.max(0.25, zoomScale - 0.1))}
+              className="p-1 text-slate-600 hover:text-emerald-700 cursor-pointer"
+              title="Reducir zoom visual"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[11px] font-mono font-bold text-slate-700 w-10 text-center">
+              {Math.round(zoomScale * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoomScale(Math.min(1.2, zoomScale + 0.1))}
+              className="p-1 text-slate-600 hover:text-emerald-700 cursor-pointer"
+              title="Aumentar zoom visual"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           <button
             onClick={handleReset}
-            className="flex items-center space-x-1 px-4 py-2 text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+            className="flex items-center space-x-1 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Restablecer ambos a 0 mm</span>
+            <span>Restablecer a 0 mm</span>
           </button>
         </div>
       </div>
 
-      {/* Canvas View */}
-      <div className="flex justify-center p-4 sm:p-8 bg-slate-200/70 rounded-2xl border border-slate-300 shadow-inner overflow-x-auto print:p-0 print:bg-white print:border-none print:shadow-none print:rounded-none">
-        <div className="bg-white shadow-2xl print:shadow-none rounded-xs border border-slate-300 print:border-none">
+      {/* Canvas View Container */}
+      <div className="flex justify-center p-2 sm:p-6 bg-slate-200/70 rounded-2xl border border-slate-300 shadow-inner overflow-auto print:p-0 print:bg-white print:border-none print:shadow-none print:rounded-none min-w-0">
+        <div 
+          className="print-preview-viewport origin-top transition-transform duration-100 bg-white shadow-2xl print:shadow-none rounded-xs border border-slate-300 print:border-none print:transform-none"
+          style={{
+            transform: `scale(${zoomScale})`,
+            transformOrigin: 'top center',
+            marginBottom: `${(1 - zoomScale) * -600}px`,
+          }}
+        >
           {activeSide === 'anverso' ? (
             <PrintAnverso
               visit={sampleVisit}

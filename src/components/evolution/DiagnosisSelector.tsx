@@ -7,14 +7,17 @@ import { getDiagnosisCatalog, recordDiagnosisUsage } from '@/services/diagnoses'
 import { normalizeText } from '@/lib/utils';
 
 interface DiagnosisSelectorProps {
-  diagnoses: string[];
+  value?: string[];
+  diagnoses?: string[];
   onChange: (diagnoses: string[]) => void;
 }
 
 export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
-  diagnoses,
+  value,
+  diagnoses: propDiagnoses,
   onChange,
 }) => {
+  const currentList = value || propDiagnoses || [];
   const [catalog, setCatalog] = useState<DiagnosisCatalogItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -44,8 +47,8 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
     const trimmed = name.trim();
     if (!trimmed) return;
 
-    if (!diagnoses.includes(trimmed)) {
-      const updated = [...diagnoses, trimmed];
+    if (!currentList.includes(trimmed)) {
+      const updated = [...currentList, trimmed];
       onChange(updated);
       recordDiagnosisUsage(trimmed);
     }
@@ -54,7 +57,7 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
   };
 
   const removeDiagnosis = (indexToRemove: number) => {
-    const updated = diagnoses.filter((_, i) => i !== indexToRemove);
+    const updated = currentList.filter((_, i) => i !== indexToRemove);
     onChange(updated);
   };
 
@@ -70,25 +73,27 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
       <div className="flex items-center space-x-2 border-b border-slate-100 pb-3">
-        <Stethoscope className="w-5 h-5 text-blue-700" />
-        <h3 className="text-base font-bold text-slate-900">Diagnóstico(s)</h3>
+        <Stethoscope className="w-4 h-4 text-emerald-700" />
+        <h3 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider">
+          Diagnóstico(s)
+        </h3>
       </div>
 
       {/* Selected Diagnoses Chips */}
-      {diagnoses.length > 0 && (
-        <div className="flex flex-wrap gap-2 pt-1">
-          {diagnoses.map((diag, index) => (
+      {currentList.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
+          {currentList.map((diag, index) => (
             <span
               key={index}
-              className="inline-flex items-center space-x-1.5 bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-lg text-sm font-semibold shadow-2xs"
+              className="inline-flex items-center space-x-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold shadow-2xs break-words"
             >
               <span>{diag}</span>
               <button
                 type="button"
                 onClick={() => removeDiagnosis(index)}
-                className="text-blue-500 hover:text-blue-800 hover:bg-blue-200/50 p-0.5 rounded transition-colors"
+                className="text-emerald-600 hover:text-emerald-900 hover:bg-emerald-200/50 p-0.5 rounded transition-colors cursor-pointer shrink-0"
                 title="Eliminar diagnóstico"
               >
                 <X className="w-3.5 h-3.5" />
@@ -100,7 +105,7 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
 
       {/* Search and Add Input */}
       <div className="relative" ref={dropdownRef}>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
@@ -113,7 +118,7 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
               onFocus={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
               placeholder="Buscar o escribir diagnóstico (ej: Hipermetropía, Astigmatismo...)"
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none text-sm transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none text-xs sm:text-sm transition-all"
             />
           </div>
           <button
@@ -123,7 +128,7 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
                 addDiagnosis(searchTerm.trim());
               }
             }}
-            className="flex items-center space-x-1 px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-medium text-sm rounded-lg shadow-xs transition-colors whitespace-nowrap"
+            className="flex items-center justify-center space-x-1 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-xs sm:text-sm rounded-lg shadow-2xs transition-colors whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Agregar</span>
@@ -132,18 +137,18 @@ export const DiagnosisSelector: React.FC<DiagnosisSelectorProps> = ({
 
         {/* Dropdown Suggestions */}
         {isOpen && filteredCatalog.length > 0 && (
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto z-30 divide-y divide-slate-100">
+          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto z-30 divide-y divide-slate-100 max-w-full">
             {filteredCatalog.slice(0, 10).map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => addDiagnosis(item.name)}
-                className="w-full text-left px-4 py-2.5 text-sm text-slate-800 hover:bg-blue-50/70 hover:text-blue-800 flex items-center justify-between transition-colors"
+                className="w-full text-left px-4 py-2.5 text-xs sm:text-sm text-slate-800 hover:bg-emerald-50/70 hover:text-emerald-900 flex items-center justify-between transition-colors cursor-pointer"
               >
-                <span className="font-medium">{item.name}</span>
+                <span className="font-medium truncate pr-2">{item.name}</span>
                 {item.usageCount > 0 && (
-                  <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                    Usado {item.usageCount} veces
+                  <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                    Usado {item.usageCount}
                   </span>
                 )}
               </button>

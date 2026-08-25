@@ -20,7 +20,9 @@ import {
   HelpCircle, 
   Info, 
   Loader2,
-  RotateCw
+  RotateCw,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
 import { formatPatientFullName } from '@/lib/utils';
 
@@ -42,9 +44,18 @@ export default function PrintVisitPage() {
   const [calibration, setCalibration] = useState<PrintCalibration>(getStoredCalibration());
   const [isCalibrating, setIsCalibrating] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [zoomScale, setZoomScale] = useState<number>(0.55);
 
   useEffect(() => {
     if (!patientId || !visitId) return;
+
+    if (typeof window !== 'undefined') {
+      const w = window.innerWidth;
+      if (w < 480) setZoomScale(0.38);
+      else if (w < 768) setZoomScale(0.55);
+      else if (w < 1024) setZoomScale(0.75);
+      else setZoomScale(0.95);
+    }
 
     Promise.all([getPatientById(patientId), getVisitById(patientId, visitId)])
       .then(([p, v]) => {
@@ -73,20 +84,20 @@ export default function PrintVisitPage() {
     <div className="w-full max-w-5xl mx-auto space-y-6">
       
       {/* Top Action Bar (Hidden in Print) */}
-      <div className="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center space-x-3">
+      <div className="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center space-x-3 min-w-0">
           <Link
             href={`/patients/${patient.id}`}
-            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
             title="Volver al historial"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase block">
-              Imprimir Evolución de {formatPatientFullName(patient)}
+          <div className="min-w-0">
+            <span className="text-xs font-semibold text-slate-500 uppercase block truncate">
+              {formatPatientFullName(patient)}
             </span>
-            <span className="text-base font-bold text-slate-900 block">
+            <span className="text-sm sm:text-base font-bold text-slate-900 block truncate">
               Consulta del {visit.date} {visit.time ? `(${visit.time})` : ''}
             </span>
           </div>
@@ -94,14 +105,11 @@ export default function PrintVisitPage() {
 
         {/* Cara a Imprimir Selector */}
         <div className="flex items-center space-x-2">
-          <span className="text-xs font-semibold text-slate-600 hidden sm:inline">
-            Cara a imprimir:
-          </span>
           <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
             <button
               type="button"
               onClick={() => setPrintMode('anverso')}
-              className={`px-4 py-2 text-xs font-bold rounded-md transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                 printMode === 'anverso'
                   ? 'bg-emerald-700 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -112,7 +120,7 @@ export default function PrintVisitPage() {
             <button
               type="button"
               onClick={() => setPrintMode('reverso')}
-              className={`px-4 py-2 text-xs font-bold rounded-md transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                 printMode === 'reverso'
                   ? 'bg-emerald-700 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -138,20 +146,20 @@ export default function PrintVisitPage() {
             <button
               type="button"
               onClick={() => setIsCalibrating(true)}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
             >
               <Sliders className="w-4 h-4 text-purple-700" />
-              <span>Calibrar (mm)</span>
+              <span>Calibrar</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center space-x-2 px-6 py-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-bold text-sm rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center space-x-2 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-bold text-xs sm:text-sm rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            <span>Imprimir {printMode.toUpperCase()}</span>
+            <span>Imprimir</span>
           </button>
         </div>
       </div>
@@ -186,29 +194,29 @@ export default function PrintVisitPage() {
               &times;
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 pt-1 font-medium">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-medium text-[11px]">
             <div className="bg-white/80 p-2 rounded-lg border border-emerald-100">
-              <span className="text-slate-500 block text-[10px] uppercase">Papel</span>
-              <span className="font-bold text-slate-900">Folio 8.5 × 13 pulg.</span>
+              <span className="text-slate-500 block text-[9px] uppercase">Papel</span>
+              <span className="font-bold text-slate-900">Folio 8.5 × 13"</span>
             </div>
             <div className="bg-white/80 p-2 rounded-lg border border-emerald-100">
-              <span className="text-slate-500 block text-[10px] uppercase">Escala</span>
-              <span className="font-bold text-slate-900">100 %</span>
+              <span className="text-slate-500 block text-[9px] uppercase">Escala</span>
+              <span className="font-bold text-slate-900">100 % (Real)</span>
             </div>
             <div className="bg-white/80 p-2 rounded-lg border border-emerald-100">
-              <span className="text-slate-500 block text-[10px] uppercase">Márgenes</span>
+              <span className="text-slate-500 block text-[9px] uppercase">Márgenes</span>
               <span className="font-bold text-slate-900">Ninguno</span>
             </div>
             <div className="bg-white/80 p-2 rounded-lg border border-emerald-100">
-              <span className="text-slate-500 block text-[10px] uppercase">Encabezados</span>
+              <span className="text-slate-500 block text-[9px] uppercase">Encabezados</span>
               <span className="font-bold text-slate-900">Desactivados</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Guide Toggle */}
-      <div className="no-print flex items-center justify-between px-2 text-xs text-slate-600">
+      {/* View Zoom Options */}
+      <div className="no-print flex flex-wrap items-center justify-between px-2 text-xs text-slate-600 gap-2">
         <label className="inline-flex items-center space-x-2 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -216,20 +224,46 @@ export default function PrintVisitPage() {
             onChange={(e) => setShowBackground(e.target.checked)}
             className="rounded text-emerald-700 focus:ring-emerald-600 w-4 h-4 border-slate-300"
           />
-          <span className="font-medium text-slate-700">
-            Mostrar fondo de guía preimpreso en pantalla (no saldrá en la impresión física)
+          <span className="font-medium text-slate-700 text-xs">
+            Mostrar fondo de guía preimpreso en pantalla
           </span>
         </label>
-        {isSupport && (
-          <span className="text-slate-400 font-mono text-[11px]">
-            Calibración: X={calibration[printMode].offsetXmm}mm, Y={calibration[printMode].offsetYmm}mm
+
+        {/* Visual Zoom Controls */}
+        <div className="flex items-center space-x-1.5 bg-white px-2 py-1 rounded-lg border border-slate-200">
+          <span className="text-[10px] text-slate-500 font-bold uppercase hidden xs:inline">Vista:</span>
+          <button
+            type="button"
+            onClick={() => setZoomScale(Math.max(0.25, zoomScale - 0.1))}
+            className="p-1 text-slate-600 hover:text-emerald-700 cursor-pointer"
+            title="Reducir zoom visual"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span className="text-[11px] font-mono font-bold text-slate-700 w-10 text-center">
+            {Math.round(zoomScale * 100)}%
           </span>
-        )}
+          <button
+            type="button"
+            onClick={() => setZoomScale(Math.min(1.2, zoomScale + 0.1))}
+            className="p-1 text-slate-600 hover:text-emerald-700 cursor-pointer"
+            title="Aumentar zoom visual"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       {/* Sheet Canvas Preview Container */}
-      <div className="flex justify-center p-4 sm:p-8 bg-slate-200/70 rounded-2xl border border-slate-300 shadow-inner overflow-x-auto print:p-0 print:bg-white print:border-none print:shadow-none print:rounded-none">
-        <div className="bg-white shadow-2xl print:shadow-none rounded-xs border border-slate-300 print:border-none">
+      <div className="flex justify-center p-2 sm:p-6 bg-slate-200/70 rounded-2xl border border-slate-300 shadow-inner overflow-auto print:p-0 print:bg-white print:border-none print:shadow-none print:rounded-none min-w-0">
+        <div 
+          className="print-preview-viewport origin-top transition-transform duration-100 bg-white shadow-2xl print:shadow-none rounded-xs border border-slate-300 print:border-none print:transform-none"
+          style={{
+            transform: `scale(${zoomScale})`,
+            transformOrigin: 'top center',
+            marginBottom: `${(1 - zoomScale) * -600}px`,
+          }}
+        >
           {printMode === 'anverso' ? (
             <PrintAnverso
               visit={visit}

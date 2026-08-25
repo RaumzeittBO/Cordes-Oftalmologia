@@ -7,14 +7,10 @@ import {
   Upload, 
   X, 
   Check, 
-  User, 
   Search, 
-  Plus, 
   AlertCircle, 
   Loader2, 
-  CheckCircle2,
-  Calendar,
-  Layers
+  CheckCircle2
 } from 'lucide-react';
 import { ClinicalVisit, Patient, TreatmentItem } from '@/types';
 import { searchPatients, createPatient } from '@/services/patients';
@@ -306,21 +302,21 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-5 border border-slate-100 animate-in fade-in zoom-in duration-150 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-4 sm:p-6 space-y-4 sm:space-y-5 border border-slate-100 animate-in fade-in zoom-in duration-150 max-h-[92dvh] flex flex-col">
         
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                Importar Historia Clínica desde Excel (.xlsx)
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                Importar Historia desde Excel
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Lee y analiza hojas ANVERSO y REVERSO con vista previa antes de guardar
+              <p className="text-xs text-slate-500 font-medium hidden xs:block">
+                Lee y analiza hojas ANVERSO y REVERSO con vista previa
               </p>
             </div>
           </div>
@@ -333,16 +329,16 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
         </div>
 
         {/* Content Body */}
-        <div className="space-y-5 overflow-y-auto flex-1 pr-1">
+        <div className="space-y-4 overflow-y-auto flex-1 pr-1">
           
           {/* Step 1: File Upload */}
-          <div className="border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-6 text-center space-y-3 transition-colors bg-slate-50/50">
-            <Upload className="w-10 h-10 text-emerald-700 mx-auto" />
+          <div className="border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-4 sm:p-6 text-center space-y-2.5 transition-colors bg-slate-50/50">
+            <Upload className="w-8 h-8 sm:w-10 sm:h-10 text-emerald-700 mx-auto" />
             <div>
-              <p className="text-sm font-bold text-slate-800">
+              <p className="text-xs sm:text-sm font-bold text-slate-800 break-words">
                 {file ? file.name : 'Selecciona el archivo Excel del paciente (.xlsx)'}
               </p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 Compatible con la estructura de evolución CORDES
               </p>
             </div>
@@ -378,10 +374,10 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
                 Evoluciones Detectadas en el Excel
               </h4>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Anverso Card */}
                 {anversoVisit && (
-                  <div className={`p-4 rounded-xl border transition-all ${
+                  <div className={`p-3.5 rounded-xl border transition-all ${
                     importAnverso
                       ? 'bg-emerald-50/50 border-emerald-300 ring-1 ring-emerald-400'
                       : 'bg-slate-50 border-slate-200 opacity-60'
@@ -401,7 +397,7 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-slate-700">
+                    <div className="space-y-1 text-xs text-slate-700">
                       <p><span className="font-semibold text-slate-900">Motivo:</span> {anversoVisit.reasonForVisit || '-'}</p>
                       {anversoVisit.currentIllness && (
                         <p className="truncate"><span className="font-semibold text-slate-900">Enfermedad:</span> {anversoVisit.currentIllness}</p>
@@ -414,7 +410,7 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
 
                 {/* Reverso Card */}
                 {reversoVisit && (
-                  <div className={`p-4 rounded-xl border transition-all ${
+                  <div className={`p-3.5 rounded-xl border transition-all ${
                     importReverso
                       ? 'bg-emerald-50/50 border-emerald-300 ring-1 ring-emerald-400'
                       : 'bg-slate-50 border-slate-200 opacity-60'
@@ -434,7 +430,7 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-slate-700">
+                    <div className="space-y-1 text-xs text-slate-700">
                       <p><span className="font-semibold text-slate-900">Motivo:</span> {reversoVisit.reasonForVisit || '-'}</p>
                       <p><span className="font-semibold text-slate-900">Diagnósticos:</span> {reversoVisit.diagnoses?.join(', ') || 'Ninguno'}</p>
                       <p><span className="font-semibold text-slate-900">Indicaciones:</span> {reversoVisit.additionalTreatmentInstructions?.length || 0} líneas</p>
@@ -495,7 +491,7 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
                             key={p.id}
                             type="button"
                             onClick={() => setSelectedPatient(p)}
-                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors ${
+                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
                               selectedPatient?.id === p.id
                                 ? 'bg-emerald-100 text-emerald-900 font-bold'
                                 : 'hover:bg-slate-50 text-slate-800'
@@ -509,7 +505,7 @@ export const ExcelHistoryImporterModal: React.FC<ExcelHistoryImporterModalProps>
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200">
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">Ap. Paterno *</label>
                       <input
