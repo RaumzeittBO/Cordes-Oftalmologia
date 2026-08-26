@@ -7,13 +7,11 @@ import { formatDateDisplay } from '@/lib/utils';
 interface PrintAnversoProps {
   visit: ClinicalVisit;
   calibration?: PrintCalibration;
-  showBackground?: boolean;
 }
 
 export const PrintAnverso: React.FC<PrintAnversoProps> = ({
   visit,
   calibration,
-  showBackground = false,
 }) => {
   const offsetXmm = calibration?.anverso?.offsetXmm || 0;
   const offsetYmm = calibration?.anverso?.offsetYmm || 0;
@@ -22,7 +20,7 @@ export const PrintAnverso: React.FC<PrintAnversoProps> = ({
   const offsetXpt = offsetXmm * 2.83465;
   const offsetYpt = offsetYmm * 2.83465;
 
-  // Row heights and baseline positions in pt
+  // Row heights and baseline positions in pt derived from Excel cordes.xlsx
   const TOP_MARGIN_PT = 53.86; // 0.748 in = 19.0 mm
   const LEFT_MARGIN_PT = 17.0;  // 0.236 in = 6.0 mm
   const ROW1_HEIGHT_PT = 202.2;
@@ -61,17 +59,6 @@ export const PrintAnverso: React.FC<PrintAnversoProps> = ({
         backgroundColor: '#ffffff',
       }}
     >
-      {/* Background physical template overlay for preview check (hidden in print) */}
-      {showBackground && (
-        <div
-          className="template-background absolute inset-0 pointer-events-none opacity-20 z-0 bg-contain bg-no-repeat bg-top"
-          style={{
-            backgroundImage: `url('/images/anverso_template.jpg')`,
-            display: 'block',
-          }}
-        />
-      )}
-
       <div className="print-content relative z-10 w-full h-full">
         {/* ROW 2: Fecha y Motivo de Consulta */}
         <div

@@ -1,10 +1,17 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, query, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, limit, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Patient } from '@/types';
 import { normalizeText, formatPatientFullName } from '@/lib/utils';
-import { getTestPatients, getTestPatientById, createTestPatient, updateTestPatient } from './test-storage';
+import { 
+  getTestPatients, 
+  getTestPatientById, 
+  createTestPatient, 
+  updateTestPatient,
+  deleteTestPatient 
+} from './test-storage';
 
 const PATIENTS_COLLECTION = 'patients';
+const VISITS_SUBCOLLECTION = 'visits';
 
 export async function searchPatients(searchQuery: string, isTestMode: boolean = false): Promise<Patient[]> {
   if (isTestMode) {
@@ -115,4 +122,37 @@ export async function updatePatient(
   }
   
   await updateDoc(docRef, updateData);
+}
+
+/**
+ * Completely deletes a patient and all of their clinical visits (Cascade Delete).
+ * Safe against orphan visits in Firestore subcollections.
+ */
+export async function deletePatient(patientId: string, isTestMode: boolean = false): Promise<void> {
+  if (patientId.startsWith('test-') || isTestMode) {
+    deleteTestPatient(patientId);
+    return;
+  }
+
+  try {
+    // 1. Query all visits under patients/{patientId}/visits
+    const visitsRef = collection(db, PATIENTS_COLLECTION, patientId, VISITS_SUBCOLLECTION);
+    const visitsSnap = await getDocs(visitsRef);
+
+    // 2. Delete all visits in batches
+    if (!visitsSnap.empty) {
+      const batch = writeBatch(db);
+      visitsSnap.forEach((visitDoc) => {
+        batch.delete(visitDoc.ref);
+      });
+      await batch.commit();
+    }
+
+    // 3. Delete the patient document
+    const patientRef = doc(db, PATIENTS_COLLECTION, patientId);
+    await deleteDoc(patientRef);
+  } catch (err: any) {
+    console.error('Error deleting patient and visits:', err);
+    throw new Error('Error al eliminar paciente y su historial: ' + (err.message || 'Error desconocido'));
+  }
 }

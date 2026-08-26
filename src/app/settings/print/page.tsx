@@ -18,7 +18,6 @@ import { getTodayDateString } from '@/lib/utils';
 export default function CalibrationSettingsPage() {
   const [calibration, setCalibration] = useState<PrintCalibration>(DEFAULT_CALIBRATION);
   const [activeSide, setActiveSide] = useState<'anverso' | 'reverso'>('anverso');
-  const [showBackground, setShowBackground] = useState(true);
   const [savedMsg, setSavedMsg] = useState(false);
   const [zoomScale, setZoomScale] = useState<number>(0.55);
 
@@ -59,7 +58,7 @@ export default function CalibrationSettingsPage() {
     setTimeout(() => setSavedMsg(false), 2000);
   };
 
-  // Sample mock visit for calibration testing
+  // Sample mock visit for calibration testing (controlled data, zero database pollution)
   const sampleVisit: ClinicalVisit = {
     id: 'calib-test',
     patientId: 'calib-pat',
@@ -126,7 +125,7 @@ export default function CalibrationSettingsPage() {
                 Calibración de Impresión (Estación)
               </h1>
               <p className="text-xs text-slate-500 font-medium">
-                Ajuste milimétrico (X/Y) por cada impresora física de la doctora
+                Ajuste milimétrico global (X/Y) por cada impresora física de la doctora
               </p>
             </div>
           </div>
@@ -175,16 +174,6 @@ export default function CalibrationSettingsPage() {
               Calibrar REVERSO
             </button>
           </div>
-
-          <label className="inline-flex items-center space-x-2 cursor-pointer select-none text-xs text-slate-700 font-medium">
-            <input
-              type="checkbox"
-              checked={showBackground}
-              onChange={(e) => setShowBackground(e.target.checked)}
-              className="rounded text-emerald-700 focus:ring-emerald-600 w-4 h-4 border-slate-300"
-            />
-            <span>Mostrar plantilla física como fondo</span>
-          </label>
         </div>
       </div>
 
@@ -316,13 +305,11 @@ export default function CalibrationSettingsPage() {
             <PrintAnverso
               visit={sampleVisit}
               calibration={calibration}
-              showBackground={showBackground}
             />
           ) : (
             <PrintReverso
               visit={sampleVisit}
               calibration={calibration}
-              showBackground={showBackground}
             />
           )}
         </div>

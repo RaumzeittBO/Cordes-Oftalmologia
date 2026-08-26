@@ -7,13 +7,11 @@ import { formatDateDisplay } from '@/lib/utils';
 interface PrintReversoProps {
   visit: ClinicalVisit;
   calibration?: PrintCalibration;
-  showBackground?: boolean;
 }
 
 export const PrintReverso: React.FC<PrintReversoProps> = ({
   visit,
   calibration,
-  showBackground = false,
 }) => {
   const offsetXmm = calibration?.reverso?.offsetXmm || 0;
   const offsetYmm = calibration?.reverso?.offsetYmm || 0;
@@ -22,7 +20,7 @@ export const PrintReverso: React.FC<PrintReversoProps> = ({
   const offsetXpt = offsetXmm * 2.83465;
   const offsetYpt = offsetYmm * 2.83465;
 
-  // Row heights and baseline positions in pt for REVERSO
+  // Row heights and baseline positions in pt for REVERSO derived from Excel cordes.xlsx
   const TOP_MARGIN_PT = 54.0; // 0.75 in = 19.05 mm
   const LEFT_MARGIN_PT = 18.0; // 0.25 in = 6.35 mm
   const ROW1_HEIGHT_PT = 131.4; // Starts higher than Anverso!
@@ -60,17 +58,6 @@ export const PrintReverso: React.FC<PrintReversoProps> = ({
         backgroundColor: '#ffffff',
       }}
     >
-      {/* Background physical template overlay for preview check (hidden in print) */}
-      {showBackground && (
-        <div
-          className="template-background absolute inset-0 pointer-events-none opacity-20 z-0 bg-contain bg-no-repeat bg-top"
-          style={{
-            backgroundImage: `url('/images/reverso_template.png')`,
-            display: 'block',
-          }}
-        />
-      )}
-
       <div className="print-content relative z-10 w-full h-full">
         {/* ROW 2: Fecha y Motivo de Consulta */}
         <div

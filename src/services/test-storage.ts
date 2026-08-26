@@ -95,6 +95,13 @@ export function updateTestPatient(id: string, data: Partial<Omit<Patient, 'id' |
   }
 }
 
+export function deleteTestPatient(patientId: string): void {
+  const store = getStorage();
+  store.patients = store.patients.filter((p) => p.id !== patientId);
+  delete store.visits[patientId];
+  saveStorage(store);
+}
+
 export function getTestVisits(patientId: string): ClinicalVisit[] {
   const store = getStorage();
   const list = store.visits[patientId] || [];

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   ArrowLeft, 
@@ -10,25 +10,43 @@ import {
   Edit3, 
   ShieldCheck, 
   CreditCard, 
-  User
+  User,
+  MoreVertical,
+  Trash2
 } from 'lucide-react';
 import { Patient, ClinicalVisit } from '@/types';
 import { formatPatientFullName, calculateAge, formatDateDisplay } from '@/lib/utils';
 import { EditPatientModal } from './EditPatientModal';
+import { DeletePatientModal } from './DeletePatientModal';
 
 interface PatientHeaderProps {
   patient: Patient;
   lastVisit?: ClinicalVisit;
+  visitsCount?: number;
   onPatientUpdated?: (updated: Patient) => void;
 }
 
 export const PatientHeader: React.FC<PatientHeaderProps> = ({ 
   patient: initialPatient, 
   lastVisit,
+  visitsCount = 0,
   onPatientUpdated 
 }) => {
   const [patient, setPatient] = useState<Patient>(initialPatient);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handlePatientUpdated = (updated: Patient) => {
     setPatient(updated);
@@ -41,7 +59,7 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
     <>
       <div className="no-print bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
         
-        {/* Navigation Breadcrumb & Edit Profile Top Row */}
+        {/* Navigation Breadcrumb & Options Menu */}
         <div className="flex items-center justify-between text-xs sm:text-sm text-slate-500">
           <Link
             href="/"
@@ -51,14 +69,45 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
             <span>Volver a Pacientes</span>
           </Link>
           
-          <button
-            type="button"
-            onClick={() => setIsEditModalOpen(true)}
-            className="inline-flex items-center space-x-1 text-xs text-slate-700 hover:text-emerald-800 hover:bg-emerald-50 px-2.5 py-1 rounded-md transition-colors font-semibold border border-slate-200 cursor-pointer shrink-0"
-          >
-            <Edit3 className="w-3.5 h-3.5 text-emerald-700" />
-            <span>Editar perfil</span>
-          </button>
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="inline-flex items-center space-x-1 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-2.5 py-1 rounded-md transition-colors font-medium border border-slate-200 cursor-pointer shrink-0"
+              title="Opciones administrativas"
+            >
+              <MoreVertical className="w-3.5 h-3.5" />
+              <span>Opciones</span>
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 z-30 py-1 divide-y divide-slate-100 animate-in fade-in zoom-in duration-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setIsEditModalOpen(true);
+                  }}
+                  className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 flex items-center space-x-2 cursor-pointer"
+                >
+                  <Edit3 className="w-4 h-4 text-emerald-700" />
+                  <span>Editar perfil</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                  className="w-full text-left px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center space-x-2 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <span>Eliminar paciente</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Patient Profile Card Header */}
@@ -158,6 +207,14 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         onPatientUpdated={handlePatientUpdated}
+      />
+
+      {/* Delete Patient & Cascade History Modal */}
+      <DeletePatientModal
+        patient={patient}
+        visitsCount={visitsCount}
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
       />
     </>
   );

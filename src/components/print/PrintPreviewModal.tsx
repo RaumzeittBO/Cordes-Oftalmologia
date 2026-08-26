@@ -9,8 +9,7 @@ import {
   HelpCircle,
   RotateCw,
   ZoomIn,
-  ZoomOut,
-  Maximize2
+  ZoomOut
 } from 'lucide-react';
 import { ClinicalVisit, PrintCalibration } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
@@ -38,11 +37,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   const isSupport = profile?.role === 'support';
 
   const [printMode, setPrintMode] = useState<'anverso' | 'reverso'>(initialMode);
-  const [showBackground, setShowBackground] = useState(false);
   const [calibration, setCalibration] = useState<PrintCalibration>(getStoredCalibration());
   const [isCalibrating, setIsCalibrating] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [zoomScale, setZoomScale] = useState<number>(0.55); // Default scaled for mobile & tablet preview
+  const [zoomScale, setZoomScale] = useState<number>(0.55);
 
   useEffect(() => {
     if (isOpen) {
@@ -83,7 +81,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   Impresión Física CORDES
                 </h3>
                 <p className="text-[11px] text-slate-500 font-medium hidden xs:block">
-                  Folio (8.5 × 13") • Calibración milimétrica
+                  Folio (8.5 × 13") • Salida real de impresión
                 </p>
               </div>
             </div>
@@ -186,7 +184,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   </span>
                   <button
                     onClick={() => setShowHelp(false)}
-                    className="text-emerald-700 hover:text-emerald-900 font-bold"
+                    className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
                   >
                     &times;
                   </button>
@@ -212,23 +210,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               </div>
             )}
 
-            {/* View options & Zoom bar */}
-            <div className="flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2 py-0.5">
-              <label className="inline-flex items-center space-x-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={showBackground}
-                  onChange={(e) => setShowBackground(e.target.checked)}
-                  className="rounded text-emerald-700 focus:ring-emerald-600 w-3.5 h-3.5 border-slate-300"
-                />
-                <span className="text-[11px] sm:text-xs font-medium text-slate-700">
-                  Mostrar fondo de guía preimpreso en pantalla
-                </span>
-              </label>
-
+            {/* Visual Zoom bar */}
+            <div className="flex items-center justify-end text-xs text-slate-600 gap-2 py-0.5">
               {/* Visual Zoom Controls for Screen Preview */}
               <div className="flex items-center space-x-1.5 bg-white px-2 py-1 rounded-lg border border-slate-200">
-                <span className="text-[10px] text-slate-500 font-bold uppercase hidden xs:inline">Vista:</span>
+                <span className="text-[10px] text-slate-500 font-bold uppercase hidden xs:inline">Vista previa:</span>
                 <button
                   type="button"
                   onClick={() => setZoomScale(Math.max(0.25, zoomScale - 0.1))}
@@ -274,13 +260,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <PrintAnverso
                   visit={visit}
                   calibration={calibration}
-                  showBackground={showBackground}
                 />
               ) : (
                 <PrintReverso
                   visit={visit}
                   calibration={calibration}
-                  showBackground={showBackground}
                 />
               )}
             </div>

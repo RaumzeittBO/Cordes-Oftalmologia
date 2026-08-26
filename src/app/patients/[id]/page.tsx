@@ -55,7 +55,11 @@ export default function PatientDetailPage() {
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
-      <PatientHeader patient={patient} lastVisit={visits[0]} />
+      <PatientHeader 
+        patient={patient} 
+        lastVisit={visits[0]} 
+        visitsCount={visits.length}
+      />
       <VisitHistoryList patient={patient} visits={visits} loading={false} />
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
@@ -107,8 +107,22 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
 
   const [status, setStatus] = useState<'draft' | 'final'>(initialVisit?.status || 'draft');
   const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [validationMissing, setValidationMissing] = useState<string[]>([]);
+
+  // Validation Field Errors State
+  const [fieldErrors, setFieldErrors] = useState<{
+    reason?: boolean;
+    illness?: boolean;
+    diagnoses?: boolean;
+    treatments?: boolean;
+  }>({});
+
+  // Field DOM References for Auto-Scroll
+  const reasonRef = useRef<HTMLInputElement>(null);
+  const illnessRef = useRef<HTMLTextAreaElement>(null);
+  const diagnosesRef = useRef<HTMLDivElement>(null);
+  const treatmentsRef = useRef<HTMLDivElement>(null);
 
   // Print Preview Modal State
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -145,8 +159,57 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
   });
 
   const handleSave = async (saveStatus: 'draft' | 'final') => {
-    setSaving(true);
     setErrorMsg('');
+    setValidationMissing([]);
+
+    // 1. Strict Validation ONLY when Finalizing
+    if (saveStatus === 'final') {
+      const missing: string[] = [];
+      const errors: typeof fieldErrors = {};
+      let firstRef: React.RefObject<HTMLElement | null> | null = null;
+
+      if (!reasonForVisit.trim()) {
+        missing.push('Motivo de consulta');
+        errors.reason = true;
+        if (!firstRef) firstRef = reasonRef;
+      }
+
+      if (!currentIllness.trim()) {
+        missing.push('Enfermedad actual');
+        errors.illness = true;
+        if (!firstRef) firstRef = illnessRef;
+      }
+
+      if (!diagnoses || diagnoses.length === 0) {
+        missing.push('Diagnóstico (agrega al menos uno)');
+        errors.diagnoses = true;
+        if (!firstRef) firstRef = diagnosesRef;
+      }
+
+      const hasTreatments = treatments.length > 0;
+      const hasInstructions = additionalInstructions.some((i) => i.trim().length > 0);
+      if (!hasTreatments && !hasInstructions) {
+        missing.push('Tratamiento o Indicación clínica libre');
+        errors.treatments = true;
+        if (!firstRef) firstRef = treatmentsRef;
+      }
+
+      if (missing.length > 0) {
+        setValidationMissing(missing);
+        setFieldErrors(errors);
+        
+        // Auto-scroll to the first invalid field
+        if (firstRef && firstRef.current) {
+          firstRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if ('focus' in firstRef.current && typeof firstRef.current.focus === 'function') {
+            firstRef.current.focus();
+          }
+        }
+        return;
+      }
+    }
+
+    setSaving(true);
     try {
       const payload = {
         ...buildVisitPayload(),
@@ -160,11 +223,7 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
       }
 
       setStatus(saveStatus);
-      setSaveSuccess(true);
-      setTimeout(() => {
-        setSaveSuccess(false);
-        router.push(`/patients/${patient.id}`);
-      }, 800);
+      router.push(`/patients/${patient.id}`);
     } catch (err: any) {
       console.error('Error saving visit:', err);
       setErrorMsg(err.message || 'Error al guardar la evolución clínica');
@@ -240,6 +299,21 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
           </div>
         </div>
 
+        {/* Missing Validation Error Banner */}
+        {validationMissing.length > 0 && (
+          <div className="p-4 bg-red-50 text-red-800 text-xs rounded-xl border border-red-200 space-y-2 animate-in fade-in duration-150">
+            <div className="flex items-center space-x-2 font-bold text-sm text-red-900">
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+              <span>No se puede finalizar la evolución. Completa los siguientes campos obligatorios:</span>
+            </div>
+            <ul className="list-disc list-inside space-y-1 pl-1 text-red-700 font-medium">
+              {validationMissing.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {errorMsg && (
           <div className="p-3 bg-red-50 text-red-700 text-xs rounded-lg flex items-center space-x-2 border border-red-200">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -261,28 +335,58 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Motivo de Consulta
+                Motivo de Consulta *
               </label>
               <input
+                ref={reasonRef}
                 type="text"
                 value={reasonForVisit}
-                onChange={(e) => setReasonForVisit(e.target.value)}
+                onChange={(e) => {
+                  setReasonForVisit(e.target.value);
+                  if (fieldErrors.reason && e.target.value.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, reason: false }));
+                  }
+                }}
                 placeholder="Ej: Control, Disminución de agudeza visual, Ardor ocular..."
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+                className={`w-full px-3.5 py-2.5 bg-slate-50 border rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:outline-none transition-all ${
+                  fieldErrors.reason
+                    ? 'border-red-400 focus:ring-red-500 bg-red-50/40 ring-1 ring-red-400'
+                    : 'border-slate-300 focus:ring-emerald-600'
+                }`}
               />
+              {fieldErrors.reason && (
+                <p className="text-[11px] font-semibold text-red-600 mt-1">
+                  El motivo de consulta es obligatorio para finalizar.
+                </p>
+              )}
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Enfermedad Actual
+                Enfermedad Actual *
               </label>
               <textarea
+                ref={illnessRef}
                 rows={2}
                 value={currentIllness}
-                onChange={(e) => setCurrentIllness(e.target.value)}
+                onChange={(e) => {
+                  setCurrentIllness(e.target.value);
+                  if (fieldErrors.illness && e.target.value.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, illness: false }));
+                  }
+                }}
                 placeholder="Descripción del cuadro clínico del paciente..."
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+                className={`w-full px-3.5 py-2 bg-slate-50 border rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:outline-none transition-all ${
+                  fieldErrors.illness
+                    ? 'border-red-400 focus:ring-red-500 bg-red-50/40 ring-1 ring-red-400'
+                    : 'border-slate-300 focus:ring-emerald-600'
+                }`}
               />
+              {fieldErrors.illness && (
+                <p className="text-[11px] font-semibold text-red-600 mt-1">
+                  La descripción del cuadro o enfermedad actual es obligatoria para finalizar.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -306,15 +410,47 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
         <FundusSection value={fundus} onChange={setFundus} />
 
         {/* Diagnósticos */}
-        <DiagnosisSelector value={diagnoses} onChange={setDiagnoses} />
+        <div ref={diagnosesRef} className={fieldErrors.diagnoses ? 'ring-2 ring-red-400 rounded-xl' : ''}>
+          <DiagnosisSelector 
+            value={diagnoses} 
+            onChange={(d) => {
+              setDiagnoses(d);
+              if (fieldErrors.diagnoses && d.length > 0) {
+                setFieldErrors((prev) => ({ ...prev, diagnoses: false }));
+              }
+            }} 
+          />
+          {fieldErrors.diagnoses && (
+            <p className="text-[11px] font-semibold text-red-600 px-4 py-1">
+              Debes registrar al menos un diagnóstico para finalizar la evolución.
+            </p>
+          )}
+        </div>
 
         {/* Tratamiento e Indicaciones */}
-        <TreatmentEditor
-          treatments={treatments}
-          instructions={additionalInstructions}
-          onTreatmentsChange={setTreatments}
-          onInstructionsChange={setAdditionalInstructions}
-        />
+        <div ref={treatmentsRef} className={fieldErrors.treatments ? 'ring-2 ring-red-400 rounded-xl' : ''}>
+          <TreatmentEditor
+            treatments={treatments}
+            instructions={additionalInstructions}
+            onTreatmentsChange={(t) => {
+              setTreatments(t);
+              if (fieldErrors.treatments && (t.length > 0 || additionalInstructions.some((i) => i.trim()))) {
+                setFieldErrors((prev) => ({ ...prev, treatments: false }));
+              }
+            }}
+            onInstructionsChange={(ins) => {
+              setAdditionalInstructions(ins);
+              if (fieldErrors.treatments && (treatments.length > 0 || ins.some((i) => i.trim()))) {
+                setFieldErrors((prev) => ({ ...prev, treatments: false }));
+              }
+            }}
+          />
+          {fieldErrors.treatments && (
+            <p className="text-[11px] font-semibold text-red-600 px-4 py-1">
+              Debes registrar al menos un medicamento o una indicación clínica libre para finalizar.
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Floating Bottom Responsive Action Bar */}
@@ -347,9 +483,10 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
               disabled={saving}
               onClick={() => handleSave('draft')}
               className="flex items-center space-x-1.5 px-3 sm:px-4 py-2.5 bg-slate-700 hover:bg-slate-800 active:bg-slate-900 text-white font-semibold text-xs sm:text-sm rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+              title="Guarda la evolución sin exigir campos obligatorios para continuar más tarde"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>Guardar</span>
+              <span>Guardar Borrador</span>
             </button>
 
             {/* Save as Final */}
@@ -358,9 +495,10 @@ export const ClinicalEvolutionForm: React.FC<ClinicalEvolutionFormProps> = ({
               disabled={saving}
               onClick={() => handleSave('final')}
               className="flex items-center space-x-1.5 px-3.5 sm:px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-bold text-xs sm:text-sm rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+              title="Valida que todos los campos requeridos estén completos y finaliza la evolución"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              <span>Finalizar</span>
+              <span>Finalizar Evolución</span>
             </button>
           </div>
 
